@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بوابة نافس الرقمية — متوسطة العلاء بن الحضرمي</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f9; color: #1e293b; margin: 0; padding: 24px; }
+    .card { max-width: 680px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 4px 18px rgba(0,0,0,.06); }
+    h1 { margin-top: 0; font-size: 1.4rem; color: #0f172a; }
+    .sub { color: #475569; margin-bottom: 20px; font-size: 0.95rem; }
+    label { display: block; margin: 12px 0 6px; font-weight: 600; }
+    input, select, button { width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 1rem; box-sizing: border-box; }
+    button { background: #16a34a; color: #fff; border: none; font-weight: 700; margin-top: 18px; cursor: pointer; }
+    button:hover { background: #15803d; }
+    .msg { margin-top: 16px; padding: 12px; border-radius: 8px; display: none; }
+    .ok { background: #dcfce7; color: #166534; display: block; }
+    .err { background: #fee2e2; color: #991b1b; display: block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>بوابة نافس الرقمية — متوسطة العلاء بن الحضرمي</h1>
+    <p class="sub">تدريبات واختبارات نافس — الصف الثالث المتوسط</p>
+
+    <form id="nafisForm">
+      <label for="studentName">اسم الطالب الثلاثي</label>
+      <input id="studentName" type="text" required placeholder="أدخل اسم الطالب" />
+
+      <label for="subject">المادة / المسار</label>
+      <select id="subject" required>
+        <option value="الرياضيات">الرياضيات</option>
+        <option value="العلوم">العلوم</option>
+        <option value="القراءة">القراءة</option>
+      </select>
+
+      <label for="score">الدرجة المحققة</label>
+      <input id="score" type="number" min="0" max="100" required placeholder="مثال: 85" />
+
+      <button type="submit">إرسال وتسجيل النتيجة</button>
+    </form>
+
+    <div id="statusMsg" class="msg"></div>
+  </div>
+
+  <script>
+    const SUPABASE_CONFIG = {
+      url: "https://zapowtukjjmgkltrybpv.supabase.co",
+      anonKey: "Sb_publishable_pBJVoEb9CwZuDUNVH7VCzA_fHtmbG_A"
+    };
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_CONFIG.url,
+      SUPABASE_CONFIG.anonKey
+    );
+
+    const form = document.getElementById("nafisForm");
+    const statusMsg = document.getElementById("statusMsg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusMsg.className = "msg";
+      statusMsg.style.display = "none";
+
+      const studentName = document.getElementById("studentName").value.trim();
+      const subject = document.getElementById("subject").value;
+      const score = Number(document.getElementById("score").value);
+      const recordId = "NAF-" + Date.now();
+
+      const { error } = await supabaseClient
+        .from("nafis_records")
+        .insert([{
+          record_id: recordId,
+          student_name: studentName,
+          subject: subject,
+          score: score
+        }]);
+
+      if (error) {
+        statusMsg.textContent = "تعذر حفظ النتيجة: " + error.message;
+        statusMsg.className = "msg err";
+      } else {
+        statusMsg.textContent = "تم حفظ النتيجة بنجاح! رقم السجل: " + recordId;
+        statusMsg.className = "msg ok";
+        form.reset();
+      }
+    });
+  </script>
+</body>
+</html>
